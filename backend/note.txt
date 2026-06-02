@@ -1,0 +1,13 @@
+buat ganti role via terminal sql :
+
+ALTER TABLE users 
+MODIFY COLUMN role ENUM('admin', 'user') DEFAULT 'user';
+
+role user dan admin :
+
+POST /login : PUBLIC, USER, ADMIN
+POST /login/register : PUBLIC, USER, ADMIN
+GET /login/profile : USER, ADMIN
+/categories : ADMIN
+/products/ : ADMIN
+/transactions : USER, ADMIN

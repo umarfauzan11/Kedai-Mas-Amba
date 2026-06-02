@@ -1,0 +1,558 @@
+================================================================================
+   FLUTTER KEDAI MAS AMBA — Referensi & Rancangan
+================================================================================
+
+> Dari analisis referensi: court_booking_app_april_24_2026
+> Tujuan: Aplikasi Flutter untuk Kedai Mas Amba (CRUD Produk, Kategori, Transaksi)
+> Backend: Express.js + MySQL (port 5000)
+
+================================================================================
+1. POLA DARI REFERENSI (court booking app)
+================================================================================
+
+Pola yang diambil dari referensi:
+- Struktur folder: lib/views/, lib/widgets/
+- Font: GoogleFonts.poppins() — semua text pakai Poppins
+- Navigasi: Navigator.push(context, MaterialPageRoute(...))
+- Custom widget: CustomButton (Reusable button)
+- UI Pattern: Scaffold + AppBar + Padding + Column/ListView
+- Card style: border radius 25, elevation 2, gambar di atas
+- Warna: dominan hitam-putih, abu-abu untuk secondary text
+
+================================================================================
+2. STRUKTUR FOLDER FLUTTER
+================================================================================
+
+lib/
+├── main.dart
+│
+├── config/
+│   └── api_config.dart          # Base URL: http://10.0.2.2:5000 (emulator)
+│
+├── models/
+│   ├── user_model.dart          # User { id, username, email, full_name, role }
+│   ├── product_model.dart       # Product { id, name, price, stock, category_name, image, description }
+│   ├── category_model.dart      # Category { id, name, description }
+│   └── transaction_model.dart   # Transaction { id, user_name, customer_name, total, payment_method, items }
+│
+├── services/
+│   ├── auth_service.dart        # login(), register(), getProfile(), simpan/hapus token
+│   ├── product_service.dart     # getProducts(), createProduct(), updateProduct(), deleteProduct()
+│   ├── category_service.dart    # getCategories(), createCategory(), updateCategory(), deleteCategory()
+│   └── transaction_service.dart # getTransactions(), createTransaction()
+│
+├── providers/
+│   ├── auth_provider.dart       # login status, token, role, user info
+│   └── cart_provider.dart       # keranjang belanja untuk user
+│
+├── views/
+│   ├── login_screen.dart        # Form login → cek role → navigasi
+│   ├── register_screen.dart     # Form register
+│   │
+│   ├── admin/
+│   │   ├── admin_dashboard.dart     # Menu admin: Kategori, Produk, Transaksi, Export
+│   │   ├── admin_category.dart      # CRUD Kategori
+│   │   ├── admin_product.dart       # CRUD Produk + upload gambar
+│   │   └── admin_transaction.dart   # Lihat semua transaksi
+│   │
+│   └── user/
+│       ├── user_home.dart           # Daftar produk (read-only)
+│       └── user_transaction.dart    # Buat & lihat transaksi sendiri
+│
+└── widgets/
+    ├── button.dart               # CustomButton (dari referensi)
+    ├── product_card.dart         # Card produk (dari referensi: home_page.dart style)
+    └── loading_indicator.dart    # Loading spinner
+
+================================================================================
+3. DEPENDENCIES FLUTTER (pubspec.yaml)
+================================================================================
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.3.0            # Font Poppins
+  http: ^1.2.0                    # API call ke backend
+  shared_preferences: ^2.2.0      # Simpan token & role lokal
+  provider: ^6.0.0                # State management
+  image_picker: ^1.0.0            # Pilih gambar untuk upload produk
+  fluttertoast: ^8.2.0            # Notifikasi toast
+
+================================================================================
+4. ENDPOINT BACKEND (yang dipakai di Flutter)
+================================================================================
+
+--- PUBLIC (tanpa token) ---
+POST   /login/register     → Register user baru
+POST   /login              → Login → dapat token + role
+
+--- USER ROLE (token user) ---
+GET    /login/profile       → Lihat profile
+GET    /transactions        → Lihat semua transaksi
+GET    /transactions/:id    → Detail transaksi
+POST   /transactions        → Buat transaksi baru
+
+--- ADMIN ROLE (token admin) ---
+GET    /login/profile       → Lihat profile
+GET    /categories          → Semua kategori
+POST   /categories          → Tambah kategori
+PUT    /categories/:id      → Update kategori
+DELETE /categories/:id      → Hapus kategori
+GET    /products            → Semua produk
+POST   /products            → Tambah produk (upload image)
+PUT    /products/:id        → Update produk
+DELETE /products/:id        → Hapus produk
+GET    /products/export     → Export Excel
+GET    /transactions        → Semua transaksi
+GET    /transactions/:id    → Detail transaksi
+POST   /transactions        → Buat transaksi
+
+================================================================================
+5. ROLE-BASED ACCESS
+================================================================================
+
+| Route                  | Public | User | Admin |
+|------------------------|--------|------|-------|
+| POST /login/register   |   ✓    |  ✓   |   ✓   |
+| POST /login            |   ✓    |  ✓   |   ✓   |
+| GET  /login/profile    |   ✗    |  ✓   |   ✓   |
+| /categories/*          |   ✗    |  ✗   |   ✓   |
+| /products/*            |   ✗    |  ✗   |   ✓   |
+| /transactions/*        |   ✗    |  ✓   |   ✓   |
+
+================================================================================
+6. FLOW APLIKASI
+================================================================================
+
+--- LOGIN FLOW ---
+Login Screen
+  → Input username + password
+  → POST /login → dapat token + role
+  → role == 'admin' → Admin Dashboard
+  → role == 'user'  → User Home
+
+--- ADMIN FLOW ---
+Admin Dashboard
+  ├── Kategori → CRUD (GET/POST/PUT/DELETE /categories)
+  ├── Produk → CRUD + Upload Image (GET/POST/PUT/DELETE /products)
+  ├── Transaksi → Lihat semua (GET /transactions)
+  └── Export → Download Excel (GET /products/export)
+
+--- USER FLOW ---
+User Home
+  ├── Lihat Daftar Produk (GET /products) — READ ONLY
+  ├── Keranjang → Pilih produk + jumlah
+  ├── Bayar → POST /transactions
+  └── Riwayat Transaksi (GET /transactions)
+
+================================================================================
+7. CONTOH CODE (GAYA REFERENSI)
+================================================================================
+
+--- main.dart ---
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'views/login_screen.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: "Kedai Mas Amba",
+      theme: ThemeData(
+        textTheme: GoogleFonts.poppinsTextTheme(),
+      ),
+      home: LoginScreen(),
+    );
+  }
+}
+
+--- CustomButton (widgets/button.dart) ---
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class CustomButton extends StatelessWidget {
+  final String buttonText;
+  final double buttonWidth;
+  final double buttonHeight;
+  final VoidCallback onPressed;
+  final Color buttonColor;
+  final Color textColor;
+
+  CustomButton({
+    required this.buttonText,
+    required this.onPressed,
+    this.buttonWidth = double.infinity,
+    this.buttonHeight = 50,
+    this.buttonColor = Colors.black,
+    this.textColor = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: buttonWidth,
+      height: buttonHeight,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: buttonColor,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          )
+        ),
+        child: Text(
+          buttonText,
+          style: GoogleFonts.poppins(fontSize: 16, color: textColor),
+        ),
+      ),
+    );
+  }
+}
+
+--- Login Screen (gaya onboardingpage.dart) ---
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../widgets/button.dart';
+
+class LoginScreen extends StatelessWidget {
+  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 30),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: double.infinity,
+                height: 200,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: Colors.grey,
+                ),
+                child: Center(
+                  child: Icon(Icons.store, size: 80, color: Colors.white),
+                ),
+              ),
+              SizedBox(height: 20),
+              Text(
+                "Kedai Mas Amba",
+                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 24),
+              ),
+              SizedBox(height: 10),
+              Text(
+                "Login untuk melanjutkan",
+                style: GoogleFonts.poppins(color: Colors.grey.shade600),
+              ),
+              SizedBox(height: 30),
+              TextField(
+                controller: usernameController,
+                decoration: InputDecoration(
+                  labelText: "Username",
+                  prefixIcon: Icon(Icons.person),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
+              SizedBox(height: 15),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: "Password",
+                  prefixIcon: Icon(Icons.lock),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
+              SizedBox(height: 25),
+              CustomButton(
+                buttonText: "Login",
+                onPressed: () {
+                  // TODO: login logic
+                },
+              ),
+              SizedBox(height: 15),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text("Belum punya akun? ", style: GoogleFonts.poppins()),
+                  GestureDetector(
+                    onTap: () {
+                      // TODO: navigate ke register
+                    },
+                    child: Text(
+                      "Register",
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+--- Product Card (gaya home_page.dart) ---
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class ProductCard extends StatelessWidget {
+  final String name;
+  final int price;
+  final String categoryName;
+  final String? imageUrl;
+  final VoidCallback? onTap;
+
+  ProductCard({
+    required this.name,
+    required this.price,
+    required this.categoryName,
+    this.imageUrl,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+      ),
+      elevation: 2,
+      child: Column(
+        children: [
+          Container(
+            height: 160,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+              color: Colors.grey,
+              image: imageUrl != null
+                  ? DecorationImage(
+                      image: NetworkImage(imageUrl!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+            ),
+            child: imageUrl == null
+                ? Icon(Icons.fastfood, size: 60, color: Colors.white)
+                : null,
+          ),
+          Padding(
+            padding: EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  categoryName,
+                  style: GoogleFonts.poppins(
+                    color: Colors.grey.shade600,
+                    fontSize: 12,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
+                      "Rp. $price",
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Spacer(),
+                    if (onTap != null)
+                      GestureDetector(
+                        onTap: onTap,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.black,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            "Pilih",
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+--- Admin Dashboard (gaya package_duration.dart) ---
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class AdminDashboard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          "Dashboard Admin",
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 18),
+        ),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+        child: Column(
+          children: [
+            _buildMenuCard(
+              context,
+              icon: Icons.category,
+              title: "Kategori",
+              subtitle: "Kelola kategori produk",
+              onTap: () { /* TODO */ },
+            ),
+            SizedBox(height: 12),
+            _buildMenuCard(
+              context,
+              icon: Icons.inventory,
+              title: "Produk",
+              subtitle: "Kelola produk kedai",
+              onTap: () { /* TODO */ },
+            ),
+            SizedBox(height: 12),
+            _buildMenuCard(
+              context,
+              icon: Icons.receipt_long,
+              title: "Transaksi",
+              subtitle: "Lihat riwayat transaksi",
+              onTap: () { /* TODO */ },
+            ),
+            SizedBox(height: 12),
+            _buildMenuCard(
+              context,
+              icon: Icons.download,
+              title: "Export Excel",
+              subtitle: "Download data produk",
+              onTap: () { /* TODO */ },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuCard(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(16),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade600, width: 1.5),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey.shade200,
+              ),
+              child: Icon(icon, size: 28),
+            ),
+            SizedBox(width: 15),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16),
+                ),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.poppins(color: Colors.grey, fontSize: 12),
+                ),
+              ],
+            ),
+            Spacer(),
+            Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+--- Config (config/api_config.dart) ---
+class ApiConfig {
+  static const String baseUrl = 'http://10.0.2.2:5000';
+  // 10.0.2.2 = localhost di Android emulator
+  // Kalau pakai device fisik, ganti ke IP komputer, misal: http://192.168.1.100:5000
+
+  static const String loginUrl = '$baseUrl/login';
+  static const String registerUrl = '$baseUrl/login/register';
+  static const String profileUrl = '$baseUrl/login/profile';
+  static const String categoriesUrl = '$baseUrl/categories';
+  static const String productsUrl = '$baseUrl/products';
+  static const String transactionsUrl = '$baseUrl/transactions';
+  static const String exportUrl = '$baseUrl/products/export';
+}
+
+================================================================================
+8. CATATAN PENTING
+================================================================================
+
+- Android emulator pakai 10.0.2.2 untuk akses localhost komputer
+- iOS simulator pakai 127.0.0.1 atau localhost
+- Device fisik pakai IP address komputer dalam jaringan yang sama
+- Token disimpan di shared_preferences, setiap request pakai header:
+  Authorization: Bearer <token>
+- Image produk diakses dari: http://10.0.2.2:5000/uploads/<filename>
+
+================================================================================

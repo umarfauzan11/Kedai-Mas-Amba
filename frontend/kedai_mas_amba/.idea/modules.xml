@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/kedai_mas_amba.iml" filepath="$PROJECT_DIR$/kedai_mas_amba.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/kedai_mas_amba_android.iml" filepath="$PROJECT_DIR$/android/kedai_mas_amba_android.iml" />
+    </modules>
+  </component>
+</project>

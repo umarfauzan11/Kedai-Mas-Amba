@@ -1,0 +1,5 @@
+fromJson(Map<String, dynamic>) itu buat ubah JSON jadi format dart
+
+required this.id = parameter wajib saat buat object
+
+this.email opsional, bisa null
