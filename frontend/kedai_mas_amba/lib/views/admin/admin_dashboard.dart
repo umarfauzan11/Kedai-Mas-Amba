@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:kedai_mas_amba/helpers/page_transition.dart';
 // import 'package:fluttertoast/fluttertoast.dart';
 // import 'package:http/http.dart' as http;
 import '../../services/auth_services.dart';
@@ -49,8 +51,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: handleLogout, icon: Icon(Icons.logout)),
-          SizedBox(width: 8,)
+          IconButton(onPressed: showLogoutDialog, icon: Icon(Icons.logout)),
+          SizedBox(width: 8),
         ],
       ),
       body: Padding(
@@ -80,10 +82,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
               title: "Kategori",
               subtitle: "Kelola kategori produk",
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AdminCategory()),
-                );
+                Navigator.push(context, SlideRightRoute(page: AdminCategory()));
               },
             ),
             SizedBox(height: 12),
@@ -93,10 +92,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
               title: "Produk",
               subtitle: "Kelola produk kedai",
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AdminProduct()),
-                );
+                Navigator.push(context, SlideRightRoute(page: AdminProduct()));
               },
             ),
             SizedBox(height: 12),
@@ -108,12 +104,32 @@ class _AdminDashboardState extends State<AdminDashboard> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AdminTransaction()),
+                  SlideRightRoute(page: AdminTransaction()),
                 );
               },
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void showLogoutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Logout?"),
+        content: Text("Admin mau keluar? cius?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Batal"),
+          ),
+          TextButton(
+            onPressed: handleLogout,
+            child: Text("Logout", style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }
@@ -138,9 +154,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           children: [
             Container(
               padding: EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(shape: BoxShape.circle),
               child: Icon(icon, size: 28),
             ),
             SizedBox(width: 15),

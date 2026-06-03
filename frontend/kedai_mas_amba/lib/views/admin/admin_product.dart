@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:kedai_mas_amba/helpers/page_transition.dart';
 import 'package:kedai_mas_amba/views/admin/admin_category.dart';
+import 'package:kedai_mas_amba/widgets/custom_toast.dart';
 import '../../services/product_service.dart';
 import '../../models/product_model.dart';
 import 'add_product_screen.dart';
@@ -26,7 +28,7 @@ class _AdminProductState extends State<AdminProduct> {
   void exportExcel() {
     // Buka di browser
     html.window.open('http://localhost:5000/export/products', '_blank');
-    Fluttertoast.showToast(msg: "Download dimulai...");
+    CustomToast.show(context, "Download dimulai...");
   }
 
   void loadProducts() async {
@@ -75,6 +77,23 @@ class _AdminProductState extends State<AdminProduct> {
     );
   }
 
+  void showExportDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Export to Excel"),
+        content: Text("Kategori akan di export dan terunduh otomatis"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Batal"),
+          ),
+          TextButton(onPressed: exportExcel, child: Text("Export")),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,7 +113,7 @@ class _AdminProductState extends State<AdminProduct> {
             },
           ),
           IconButton(
-            onPressed: exportExcel,
+            onPressed: showExportDialog,
             icon: Icon(Icons.backup_table_sharp),
           ),
           SizedBox(width: 10),
@@ -177,12 +196,12 @@ class _AdminProductState extends State<AdminProduct> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: Icon(Icons.edit, color: Colors.white),
+                          icon: Icon(Icons.edit, color: Colors.black),
                           onPressed: () async {
                             final result = await Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) => EditProductScreen(
+                              SlideRightRoute(
+                                page: EditProductScreen(
                                   id: prod.id,
                                   name: prod.name,
                                   price: prod.price.toInt(),
@@ -196,7 +215,7 @@ class _AdminProductState extends State<AdminProduct> {
                           },
                         ),
                         IconButton(
-                          icon: Icon(Icons.delete, color: Colors.red),
+                          icon: Icon(Icons.delete, color: Colors.black),
                           onPressed: () => showDeleteDialog(prod.id),
                         ),
                       ],

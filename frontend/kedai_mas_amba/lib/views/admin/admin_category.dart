@@ -6,6 +6,7 @@ import '../../models/category_model.dart';
 import 'dart:html' as html;
 
 import 'edit_category_screen.dart';
+import '/helpers/page_transition.dart';
 
 class AdminCategory extends StatefulWidget {
   @override
@@ -110,6 +111,26 @@ class _AdminCategoryState extends State<AdminCategory> {
     );
   }
 
+  void showExportDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Export to Excel"),
+        content: Text("Kategori akan di export dan terunduh otomatis"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Batal"),
+          ),
+          TextButton(
+            onPressed: exportExcelCategory,
+            child: Text("Export"),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -121,7 +142,7 @@ class _AdminCategoryState extends State<AdminCategory> {
         centerTitle: true,
         actions: [
           IconButton(
-            onPressed: exportExcelCategory,
+            onPressed: showExportDialog,
             icon: Icon(Icons.backup_table_sharp),
           ),
           SizedBox(width: 10),
@@ -129,7 +150,11 @@ class _AdminCategoryState extends State<AdminCategory> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: showAddDialog,
-        child: Icon(Icons.add, color: Colors.white, fontWeight: FontWeight.w800,),
+        child: Icon(
+          Icons.add,
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+        ),
         backgroundColor: Colors.black,
       ),
       body: isLoading
@@ -146,20 +171,24 @@ class _AdminCategoryState extends State<AdminCategory> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
-                    side: BorderSide(
-                      color: Colors.grey,
-                      width: 1
-                    )
+                    side: BorderSide(color: Colors.grey, width: 1),
                   ),
                   margin: EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     title: Text(
                       cat.name,
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: Colors.black, fontSize: 20),
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                        fontSize: 20,
+                      ),
                     ),
                     subtitle: Text(
                       cat.description ?? '-',
-                      style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -169,8 +198,8 @@ class _AdminCategoryState extends State<AdminCategory> {
                           onPressed: () async {
                             final result = await Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) => EditCategoryScreen(
+                              SlideRightRoute(
+                                page: EditCategoryScreen(
                                   id: cat.id,
                                   name: cat.name,
                                   description: cat.description,
