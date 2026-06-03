@@ -60,7 +60,7 @@ class _UserTransactionState extends State<UserTransaction> {
                   child: ListTile(
                     title: Text(
                       "Rp. ${tx.totalAmount}",
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w500),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 25),
                     ),
                     subtitle: Text(
                       "${tx.customerName ?? 'Umum'}",

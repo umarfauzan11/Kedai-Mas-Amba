@@ -21,7 +21,7 @@ class TransactionModel {
     return TransactionModel(
       id: json['id'],
       userName: json['user_name'],
-      customerName: json['customer_name'],
+      customerName: json['customer_name'],  
       totalAmount: double.parse(json['total_amount'].toString()),
       paymentAmount: double.parse(json['payment_amount'].toString()),
       changeAmount: double.parse(json['change_amount'].toString()),

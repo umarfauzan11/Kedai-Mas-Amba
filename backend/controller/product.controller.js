@@ -96,7 +96,8 @@ module.exports = {
                 if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
             }
 
-            await Product.delete(id);
+            //soft delete: nonaktifkan produk agar tidak hilang secara historis (FK transaction_items tetap aman)
+            await Product.deactivate(id);
             return res.status(200).json(response(200, 'deleted'));
         } catch (error) {
             return res.status(500).json(response(500, 'server error', error.message));
@@ -104,6 +105,7 @@ module.exports = {
     },
     
     exportProduct: async (req, res) => {
+
         try {
             const products = await Product.findAll();
 

@@ -6,6 +6,7 @@ import '../../services/product_service.dart';
 import '../../models/product_model.dart';
 import 'add_product_screen.dart';
 import 'dart:html' as html;
+import 'edit_product_screen.dart';
 
 class AdminProduct extends StatefulWidget {
   @override
@@ -92,7 +93,11 @@ class _AdminProductState extends State<AdminProduct> {
               );
             },
           ),
-          IconButton(onPressed: exportExcel, icon: Icon(Icons.backup_table_sharp)),
+          IconButton(
+            onPressed: exportExcel,
+            icon: Icon(Icons.backup_table_sharp),
+          ),
+          SizedBox(width: 10),
         ],
         centerTitle: true,
       ),
@@ -104,7 +109,12 @@ class _AdminProductState extends State<AdminProduct> {
           );
           if (result == true) loadProducts(); // refresh setelah tambah
         },
-        child: Icon(Icons.add),
+        child: Icon(
+          Icons.add,
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+        ),
+        backgroundColor: Colors.black,
       ),
 
       body: isLoading
@@ -117,8 +127,11 @@ class _AdminProductState extends State<AdminProduct> {
               itemBuilder: (context, index) {
                 final prod = products[index];
                 return Card(
+                  color: Colors.transparent,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
+                    side: BorderSide(color: Colors.grey, width: 1),
                   ),
                   margin: EdgeInsets.only(bottom: 10),
                   child: ListTile(
@@ -143,15 +156,50 @@ class _AdminProductState extends State<AdminProduct> {
                           ),
                     title: Text(
                       prod.name,
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w500),
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black,
+                        fontSize: 20,
+                      ),
                     ),
                     subtitle: Text(
                       "Rp. ${prod.price} | Stok: ${prod.stock}\n${prod.categoryName ?? ''}",
-                      style: GoogleFonts.inter(fontSize: 12),
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
                     ),
-                    trailing: IconButton(
-                      icon: Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => showDeleteDialog(prod.id),
+                    // trailing: IconButton(
+                    //   icon: Icon(Icons.delete, color: Colors.red),
+                    //   onPressed: () => showDeleteDialog(prod.id),
+                    // ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.edit, color: Colors.white),
+                          onPressed: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => EditProductScreen(
+                                  id: prod.id,
+                                  name: prod.name,
+                                  price: prod.price.toInt(),
+                                  stock: prod.stock.toInt(),
+                                  categoryId: prod.categoryId?.toInt(),
+                                  description: prod.description,
+                                ),
+                              ),
+                            );
+                            if (result == true) loadProducts();
+                          },
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.delete, color: Colors.red),
+                          onPressed: () => showDeleteDialog(prod.id),
+                        ),
+                      ],
                     ),
                   ),
                 );

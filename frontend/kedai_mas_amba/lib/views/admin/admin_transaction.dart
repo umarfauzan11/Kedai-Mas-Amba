@@ -59,6 +59,7 @@ class _AdminTransactionState extends State<AdminTransaction> {
               itemBuilder: (context, index) {
                 final tx = transactions[index];
                 return Card(
+                  color: Colors.black,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -66,11 +67,11 @@ class _AdminTransactionState extends State<AdminTransaction> {
                   child: ListTile(
                     title: Text(
                       "Rp. ${tx.totalAmount}",
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 25),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 25, color: Colors.white),
                     ),
                     subtitle: Text(
                       "Nama Costumer : ${tx.customerName ?? 'Umum'}\nUsername : ${tx.userName ?? ''}",
-                      style: GoogleFonts.inter(fontSize: 12),
+                      style: GoogleFonts.inter(fontSize: 13, color: Colors.white),
                     ),
                   ),
                 );

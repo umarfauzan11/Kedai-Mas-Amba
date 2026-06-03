@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+// import 'package:fluttertoast/fluttertoast.dart';
 import 'package:kedai_mas_amba/views/user/checkout_screen.dart';
 import '../../services/product_service.dart';
 import '../../services/auth_services.dart';
 import '../../models/product_model.dart';
 import '../login_screen.dart';
 import 'user_transaction.dart';
-import 'checkout_screen.dart';
+// import 'checkout_screen.dart';
 
 class UserHome extends StatefulWidget {
   @override
@@ -67,10 +67,10 @@ class _UserHomeState extends State<UserHome> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          "Kedai Mas Amba",
-          style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
-        ),
+        // title: Text(
+        //   "Kedai Mas Amba",
+        //   style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
+        // ),
         centerTitle: true,
         actions: [
           IconButton(
@@ -82,6 +82,12 @@ class _UserHomeState extends State<UserHome> {
               );
             },
           ),
+          Spacer(),
+          Text(
+            "Kedai Mas Amba",
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
+          ),
+          Spacer(),
           IconButton(icon: Icon(Icons.logout), onPressed: handleLogout),
         ],
       ),

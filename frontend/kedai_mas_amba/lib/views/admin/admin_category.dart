@@ -5,6 +5,8 @@ import '../../services/category_service.dart';
 import '../../models/category_model.dart';
 import 'dart:html' as html;
 
+import 'edit_category_screen.dart';
+
 class AdminCategory extends StatefulWidget {
   @override
   _AdminCategoryState createState() => _AdminCategoryState();
@@ -118,12 +120,17 @@ class _AdminCategoryState extends State<AdminCategory> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: exportExcelCategory, icon: Icon(Icons.download)),
+          IconButton(
+            onPressed: exportExcelCategory,
+            icon: Icon(Icons.backup_table_sharp),
+          ),
+          SizedBox(width: 10),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: showAddDialog,
-        child: Icon(Icons.add),
+        child: Icon(Icons.add, color: Colors.white, fontWeight: FontWeight.w800,),
+        backgroundColor: Colors.black,
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())
@@ -135,22 +142,49 @@ class _AdminCategoryState extends State<AdminCategory> {
               itemBuilder: (context, index) {
                 final cat = categories[index];
                 return Card(
+                  color: Colors.transparent,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
+                    side: BorderSide(
+                      color: Colors.grey,
+                      width: 1
+                    )
                   ),
                   margin: EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     title: Text(
                       cat.name,
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w500),
+                      style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: Colors.black, fontSize: 20),
                     ),
                     subtitle: Text(
                       cat.description ?? '-',
-                      style: GoogleFonts.inter(fontSize: 12),
+                      style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
                     ),
-                    trailing: IconButton(
-                      icon: Icon(Icons.delete, color: Colors.black),
-                      onPressed: () => showDeleteDialog(cat.id),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.edit, color: Colors.black),
+                          onPressed: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => EditCategoryScreen(
+                                  id: cat.id,
+                                  name: cat.name,
+                                  description: cat.description,
+                                ),
+                              ),
+                            );
+                            if (result == true) loadCategories();
+                          },
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.delete, color: Colors.red),
+                          onPressed: () => showDeleteDialog(cat.id),
+                        ),
+                      ],
                     ),
                   ),
                 );

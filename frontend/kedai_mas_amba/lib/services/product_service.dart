@@ -67,6 +67,32 @@ class ProductService {
     return jsonDecode(response.body);
   }
 
+  static Future<Map<String, dynamic>> updateProduct({
+    required int id,
+    required String name,
+    required int price,
+    required int stock,
+    required int categoryId,
+    String? description,
+  }) async {
+    final token = await _getToken();
+    final response = await http.put(
+      Uri.parse('${ApiConfig.baseUrl}/products/$id'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'name': name,
+        'price': price,
+        'stock': stock,
+        'category_id': categoryId,
+        'description': description ?? '',
+      }),
+    );
+    return jsonDecode(response.body);
+  }
+
   static Future<Map<String, dynamic>> deleteProduct(int id) async {
     final token = await _getToken();
     final response = await http.delete(

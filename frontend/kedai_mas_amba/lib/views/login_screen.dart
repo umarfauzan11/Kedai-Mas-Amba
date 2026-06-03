@@ -65,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 //logo icon
                 Container(
                   width: double.infinity,
-                  height: 180,
+                  height: 240,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     color: Colors.black,
@@ -84,18 +84,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     fontSize: 24,
                   ),
                 ),
-                SizedBox(height: 5),
+                SizedBox(height: 3),
                 Text(
                   "Login untuk melanjutkan",
                   style: GoogleFonts.inter(color: Colors.grey.shade600),
                 ),
-                SizedBox(height: 30),
+                SizedBox(height: 110),
 
                 //username
                 TextField(
                   controller: usernameController,
                   decoration: InputDecoration(
-                    labelText: "Usename",
+                    labelText: "Username",
                     prefixIcon: Icon(Icons.person),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(20),

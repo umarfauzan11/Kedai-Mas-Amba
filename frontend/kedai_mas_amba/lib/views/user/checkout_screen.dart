@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../services/transaction_service.dart';
-import '../login_screen.dart';
+// import '../login_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final String productName;

@@ -5,7 +5,6 @@ import '../../services/product_service.dart';
 import '../../services/category_service.dart';
 import '../../models/category_model.dart';
 // import 'dart:io'; buat android
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddProductScreen extends StatefulWidget {

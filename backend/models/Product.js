@@ -6,10 +6,12 @@ class Product {
             SELECT p.*, c.name as category_name 
             FROM products p 
             LEFT JOIN categories c ON p.category_id = c.id 
+            WHERE p.is_active = 1
             ORDER BY p.name ASC
         `);
         return rows;
     }
+
 
     // static async findAllFiltered(queryParams) {
 
@@ -20,10 +22,11 @@ class Product {
             SELECT p.*, c.name as category_name 
             FROM products p 
             LEFT JOIN categories c ON p.category_id = c.id 
-            WHERE p.id = ?
+            WHERE p.id = ? AND p.is_active = 1
         `, [id]);
         return rows[0];
     }
+
 
     static async create(data) {
         const { name, price, stock, category_id, image, description } = data;
@@ -50,10 +53,16 @@ class Product {
         return result.affectedRows;
     }
 
-    static async delete(id) {
-        const [result] = await pool.query('DELETE FROM products WHERE id = ?', [id]);
+
+    // merubah nilai is_active menjadi 0 agar terhindar dari conflict dengan transaction
+    static async deactivate(id) {
+        const [result] = await pool.query(
+            'UPDATE products SET is_active = 0 WHERE id = ?',
+            [id]
+        );
         return result.affectedRows;
     }
+
 
     static async reduceStock(id, quantity) {
         const [result] = await pool.query(

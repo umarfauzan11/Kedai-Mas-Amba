@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:http/http.dart' as http;
+// import 'package:fluttertoast/fluttertoast.dart';
+// import 'package:http/http.dart' as http;
 import '../../services/auth_services.dart';
 import '../login_screen.dart';
 import 'admin_category.dart';
@@ -50,6 +50,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         centerTitle: true,
         actions: [
           IconButton(onPressed: handleLogout, icon: Icon(Icons.logout)),
+          SizedBox(width: 8,)
         ],
       ),
       body: Padding(
@@ -58,10 +59,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Selamat Datang, $username",
+              "Selamat Datang, ",
               style: GoogleFonts.inter(
-                fontSize: 16,
+                fontSize: 20,
                 color: Colors.grey.shade600,
+              ),
+            ),
+            Text(
+              "$username",
+              style: GoogleFonts.inter(
+                fontSize: 28,
+                color: Colors.grey.shade800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             SizedBox(height: 20),
@@ -122,7 +131,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         padding: EdgeInsets.all(16),
         width: double.infinity,
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade500, width: 1.5),
+          border: Border.all(color: Colors.grey.shade500, width: 1),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -131,7 +140,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
               padding: EdgeInsets.all(15),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey.shade200,
               ),
               child: Icon(icon, size: 28),
             ),
