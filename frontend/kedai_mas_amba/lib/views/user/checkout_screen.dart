@@ -5,27 +5,36 @@ import '../../services/transaction_service.dart';
 // import '../login_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
-  final String productName;
-  final int productId;
-  final int price;
+  final List<Map<String, dynamic>> cartItems;
 
-  CheckoutScreen({
-    required this.productName,
-    required this.productId,
-    required this.price,
-  });
+  CheckoutScreen({required this.cartItems});
+  // final String productName;
+  // final int productId;
+  // final int price;
+
+  // CheckoutScreen({
+  //   required this.productName,
+  //   required this.productId,
+  //   required this.price,
+  // });
 
   @override
   _CheckoutScreenState createState() => _CheckoutScreenState();
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  int quantity = 1;
+  // int quantity = 1;
   final customerController = TextEditingController();
   String paymentMethod = 'Tunai';
   bool isLoading = false;
-
-  int get total => widget.price * quantity;
+  // int get total => widget.price * quantity;
+  int get total {
+    int t = 0;
+    for (var item in widget.cartItems) {
+      t += (item['price'] as int) * (item['quantity'] as int);
+    }
+    return t;
+  }
 
   void handleCheckout() async {
     if (customerController.text.isEmpty) {
@@ -35,16 +44,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     setState(() => isLoading = true);
 
+    // final result = await TransactionService.createTransaction(
+    //   items: [
+    //     {
+    //       'product_id': widget.productId,
+    //       'price': widget.price,
+    //       'quantity': quantity,
+    //     },
+    //   ],
+    //   totalAmount: total,
+    //   paymentAmount: total,
+    //   customerName: customerController.text.trim(),
+    // );
+
+    final List<Map<String, dynamic>> formattedItems = widget.cartItems.map((
+      item,
+    ) {
+      return {
+        'product_id': item['product_id'],
+        'price': item['price'],
+        'quantity': item['quantity'],
+      };
+    }).toList();
+
     final result = await TransactionService.createTransaction(
-      items: [
-        {
-          'product_id': widget.productId,
-          'price': widget.price,
-          'quantity': quantity,
-        },
-      ],
+      items: formattedItems,
       totalAmount: total,
-      paymentAmount: total, // bayar pas untuk sementara
+      paymentAmount: total,
       customerName: customerController.text.trim(),
     );
 
@@ -52,7 +78,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     if (result['status'] == 201) {
       Fluttertoast.showToast(msg: "Transaksi berhasil!");
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } else {
       Fluttertoast.showToast(msg: result['message'] ?? 'Transaksi gagal');
     }
@@ -74,18 +100,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Nama Produk
-            Text(
-              widget.productName,
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
-              ),
-            ),
-            Text(
-              "Rp. ${widget.price}",
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
-            ),
-            SizedBox(height: 20),
+            // Text(
+            //   widget.productName,
+            //   style: GoogleFonts.inter(
+            //     fontWeight: FontWeight.w600,
+            //     fontSize: 18,
+            //   ),
+            // ),
+            // Text(
+            //   "Rp. ${widget.price}",
+            //   style: GoogleFonts.inter(color: Colors.grey.shade600),
+            // ),
+            // SizedBox(height: 20),
 
             // Nama Customer
             TextField(
@@ -99,32 +125,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
             SizedBox(height: 15),
+            Text(
+              "Daftar Belanjaan:",
+              style: GoogleFonts.inter(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+            SizedBox(height: 10),
+            Expanded(
+              child: ListView.builder(
+                itemCount: widget.cartItems.length,
+                itemBuilder: (context, index) {
+                  final item = widget.cartItems[index];
+                  return Card(
+                    margin: EdgeInsets.symmetric(vertical: 5),
+                    child: ListTile(
+                      title: Text(
+                        item['product_name'],
+                        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        "${item['quantity']} x Rp. ${item['price']}",
+                      ),
+                      trailing: Text(
+                        "Rp. ${item['quantity'] * item['price']}",
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
 
             // Quantity
-            Row(
-              children: [
-                Text("Jumlah:", style: GoogleFonts.inter(fontSize: 16)),
-                Spacer(),
-                IconButton(
-                  icon: Icon(Icons.remove_circle_outline),
-                  onPressed: () {
-                    if (quantity > 1) setState(() => quantity--);
-                  },
-                ),
-                Text(
-                  "$quantity",
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(Icons.add_circle_outline),
-                  onPressed: () => setState(() => quantity++),
-                ),
-              ],
-            ),
-            SizedBox(height: 15),
+            // Row(
+            //   children: [
+            //     Text("Jumlah:", style: GoogleFonts.inter(fontSize: 16)),
+            //     Spacer(),
+            //     IconButton(
+            //       icon: Icon(Icons.remove_circle_outline),
+            //       onPressed: () {
+            //         if (quantity > 1) setState(() => quantity--);
+            //       },
+            //     ),
+            //     Text(
+            //       "$quantity",
+            //       style: GoogleFonts.inter(
+            //         fontSize: 16,
+            //         fontWeight: FontWeight.w600,
+            //       ),
+            //     ),
+            //     IconButton(
+            //       icon: Icon(Icons.add_circle_outline),
+            //       onPressed: () => setState(() => quantity++),
+            //     ),
+            //   ],
+            // ),
+            // SizedBox(height: 15),
 
             //Metode Bayar
             Text("Metode Bayar:", style: GoogleFonts.inter(fontSize: 16)),

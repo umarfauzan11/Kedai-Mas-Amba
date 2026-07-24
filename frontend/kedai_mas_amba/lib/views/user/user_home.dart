@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:kedai_mas_amba/helpers/page_transition.dart';
 // import 'package:fluttertoast/fluttertoast.dart';
 import 'package:kedai_mas_amba/views/user/checkout_screen.dart';
 import '../../services/product_service.dart';
@@ -15,6 +16,7 @@ class UserHome extends StatefulWidget {
 }
 
 class _UserHomeState extends State<UserHome> {
+  Map<int, Map<String, dynamic>> keranjang = {};
   List<ProductModel> products = [];
   bool isLoading = true;
   String username = '';
@@ -63,6 +65,26 @@ class _UserHomeState extends State<UserHome> {
     );
   }
 
+  void showLogoutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Logout?"),
+        content: Text("Admin mau keluar? cius?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Batal"),
+          ),
+          TextButton(
+            onPressed: handleLogout,
+            child: Text("Logout", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,10 +98,7 @@ class _UserHomeState extends State<UserHome> {
           IconButton(
             icon: Icon(Icons.receipt_long),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => UserTransaction()),
-              );
+              Navigator.push(context, SlideRightRoute(page: UserTransaction()));
             },
           ),
           Spacer(),
@@ -88,17 +107,16 @@ class _UserHomeState extends State<UserHome> {
             style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
           ),
           Spacer(),
-          IconButton(icon: Icon(Icons.logout), onPressed: handleLogout),
+          IconButton(icon: Icon(Icons.logout), onPressed: showLogoutDialog),
         ],
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : products.isEmpty
           ? Center(child: Text("Belum ada produk"))
-          : ListView.separated(
+          : ListView.builder(
               padding: EdgeInsets.all(16),
               itemCount: products.length,
-              separatorBuilder: (context, index) => SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final prod = products[index];
                 return Card(
@@ -169,37 +187,99 @@ class _UserHomeState extends State<UserHome> {
                                   ),
                                 ),
                                 SizedBox(width: 12),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: ((context) => CheckoutScreen(
-                                          productName: prod.name,
-                                          productId: prod.id,
-                                          price: prod.price.toInt(),
-                                        )),
+                                if (keranjang.containsKey(prod.id)) ...[
+                                  IconButton(
+                                    icon: Icon(Icons.remove_circle_outline),
+                                    onPressed: () {
+                                      setState(() {
+                                        if (keranjang[prod.id]!['quantity'] >
+                                            1) {
+                                          keranjang[prod.id]!['quantity']--;
+                                        } else {
+                                          keranjang.remove(prod.id);
+                                        }
+                                      });
+                                    },
+                                  ),
+                                  Text(
+                                    "${keranjang[prod.id]!['quantity']}",
+                                    style: GoogleFonts.inter(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(Icons.add_circle_outline),
+                                    onPressed: () {
+                                      setState(() {
+                                        if (keranjang[prod.id]!['quantity'] <
+                                            prod.stock) {
+                                          keranjang[prod.id]!['quantity']++;
+                                        }
+                                      });
+                                    },
+                                  ),
+                                ] else ...[
+                                  GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        keranjang[prod.id] = {
+                                          'product_id': prod.id,
+                                          'product_name': prod.name,
+                                          'price': prod.price.toInt(),
+                                          'quantity': 1,
+                                        };
+                                      });
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 6,
                                       ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      "Beli",
-                                      style: GoogleFonts.inter(
-                                        color: Colors.white,
-                                        fontSize: 12,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        "+ Keranjang",
+                                        style: GoogleFonts.inter(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                ],
+                                // GestureDetector(
+                                //   onTap: () {
+                                //     Navigator.push(
+                                //       context,
+                                //       MaterialPageRoute(
+                                //         builder: ((context) => CheckoutScreen(
+                                //           productName: prod.name,
+                                //           productId: prod.id,
+                                //           price: prod.price.toInt(),
+                                //         )),
+                                //       ),
+                                //     );
+                                //   },
+                                //   child: Container(
+                                //     padding: EdgeInsets.symmetric(
+                                //       horizontal: 16,
+                                //       vertical: 6,
+                                //     ),
+                                //     decoration: BoxDecoration(
+                                //       color: Colors.black,
+                                //       borderRadius: BorderRadius.circular(20),
+                                //     ),
+                                //     child: Text(
+                                //       "Beli",
+                                //       style: GoogleFonts.inter(
+                                //         color: Colors.white,
+                                //         fontSize: 12,
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
                               ],
                             ),
                           ],
@@ -209,6 +289,142 @@ class _UserHomeState extends State<UserHome> {
                   ),
                 );
               },
+            ),
+      floatingActionButton: keranjang.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20),
+                    ),
+                  ),
+                  builder: (BuildContext context) {
+                    int totalItems = keranjang.values
+                        .fold(0, (sum, item) => sum + (item['quantity'] as int));
+                    int totalPrice = keranjang.values.fold(
+                      0,
+                      (sum, item) =>
+                          sum +
+                          ((item['price'] as int) * (item['quantity'] as int)),
+                    );
+
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "Ringkasan Pesanan",
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 18,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: ListView.builder(
+                              itemCount: keranjang.length,
+                              itemBuilder: (context, index) {
+                                final item =
+                                    keranjang.values.toList()[index];
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          "${item['product_name']} x${item['quantity']}",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        "Rp. ${(item['price'] as int) * (item['quantity'] as int)}",
+                                        style: GoogleFonts.inter(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const Divider(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Total: ",
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                "Rp. $totalPrice",
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                Navigator.pop(context);
+                                final muatUlang = await Navigator.push(
+                                  context,
+                                  SlideRightRoute(
+                                    page: CheckoutScreen(
+                                      cartItems: keranjang.values.toList(),
+                                    ),
+                                  ),
+                                );
+
+                                if (muatUlang == true) {
+                                  setState(() {
+                                    keranjang.clear();
+                                    loadProducts();
+                                  });
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.black,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              child: Text(
+                                "Lanjut ke Checkout",
+                                style: GoogleFonts.inter(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+              label: Text(
+                "Checkout (${keranjang.length} Barang)",
+                style: GoogleFonts.inter(color: Colors.white),
+              ),
+              icon: const Icon(Icons.shopping_cart, color: Colors.white,),
+              backgroundColor: Colors.black,
             ),
     );
   }

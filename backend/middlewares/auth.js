@@ -22,7 +22,7 @@ module.exports = {
         }
     },
 
-    // method adminonly
+    //method adminonly
     adminOnly: (req, res, next) => {
         if (req.userRole !== 'admin') {
             return res.status(403).json(response(403, 'akses ditolak, kau member aku admin'));

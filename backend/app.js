@@ -10,7 +10,7 @@ const transactionRoutes = require('./routes/transaction.routes')
 const { verifyToken, adminOnly } = require('./middlewares/auth')
 const Category = require('./models/Category')
 
-// Test koneksi database
+//buat test koneksi database
 db.getConnection()
     .then(conn => {
         console.log("Database berhasil tersambung");
@@ -18,13 +18,14 @@ db.getConnection()
     })
     .catch(err => console.error(err))
 
-// Middleware global
+//middleware global
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+//statis file gambarnya
 app.use('/uploads', express.static('uploads'))
 
-// Routes
+//routes
 app.use('/login', authRoutes)
 app.use('/categories', verifyToken, adminOnly, categoryRoutes)
 app.use('/products', verifyToken, productRoutes)
@@ -77,5 +78,5 @@ app.get('/export/categories', async (req, res) => {
 });
 
 app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`)
+    console.log(`Kedai Mas Amba listening on port ${port}`)
 });

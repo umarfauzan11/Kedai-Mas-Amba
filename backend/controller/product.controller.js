@@ -17,7 +17,12 @@ module.exports = {
                 stock: { type: "number", positive: true, integer: true },
                 category_id: { type: "number", positive: true }
             };
-            const data = { name, price: Number(price), stock: Number(stock), category_id: Number(category_id) };
+            const data = { 
+                name: name,
+                price: Number(price), 
+                stock: Number(stock), 
+                category_id: Number(category_id) 
+            };
             const validate = v.validate(data, schema);
             if (validate.length > 0) {
                 return res.status(400).json(response(400, 'error validasi', validate));
@@ -73,7 +78,9 @@ module.exports = {
 
             const image = req.file ? req.file.filename : null;
 
+            //update gambar
             if (req.file && product.image) {
+                //current work directory
                 const oldPath = path.join(process.cwd(), 'uploads', product.image);
                 if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
             }
@@ -105,7 +112,6 @@ module.exports = {
     },
     
     exportProduct: async (req, res) => {
-
         try {
             const products = await Product.findAll();
 
@@ -120,7 +126,7 @@ module.exports = {
             ];
 
             //export nya
-            const workbook = await exportKeExcel(products, column, 'Data Produk');
+                const workbook = await exportKeExcel(products, column, 'Data Produk');
 
             //set header response sbg file excel
             res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

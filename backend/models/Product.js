@@ -12,11 +12,6 @@ class Product {
         return rows;
     }
 
-
-    // static async findAllFiltered(queryParams) {
-
-    // }
-
     static async findById(id) {
         const [rows] = await pool.query(`
             SELECT p.*, c.name as category_name 
@@ -41,14 +36,14 @@ class Product {
         const { name, price, stock, category_id, image, description } = data;
         let query = 'UPDATE products SET name = ?, price = ?, stock = ?, category_id = ?';
         const params = [name, price, stock, category_id];
-        
+
         if (image) {
             query += ', image = ?';
             params.push(image);
         }
         query += ', description = ? WHERE id = ?';
         params.push(description || null, id);
-        
+
         const [result] = await pool.query(query, params);
         return result.affectedRows;
     }

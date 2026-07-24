@@ -105,10 +105,11 @@ class _AdminProductState extends State<AdminProduct> {
         actions: [
           IconButton(
             icon: Icon(Icons.category),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => AdminCategory()),
+            onPressed: () async {
+              final result = await Navigator.push(
+              context,
+              SlideRightRoute(
+                page: AdminCategory())
               );
             },
           ),
@@ -124,7 +125,8 @@ class _AdminProductState extends State<AdminProduct> {
         onPressed: () async {
           final result = await Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddProductScreen()),
+            SlideRightRoute(
+              page: AddProductScreen()),
           );
           if (result == true) loadProducts(); // refresh setelah tambah
         },
