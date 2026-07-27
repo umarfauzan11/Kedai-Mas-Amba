@@ -58,6 +58,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
         padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
         child: Column(
           children: [
+            Container(
+              width: double.infinity,
+              height: 240,
+              child: Image.asset(
+                'assets/images/logodark.png',
+                fit: BoxFit.contain,
+                width: 90,
+                height: 90,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: const Color.fromARGB(0, 0, 0, 0),
+              ),
+            ),
+            SizedBox(height: 20),
             TextField(
               controller: fullNameController,
               decoration: InputDecoration(
@@ -78,7 +93,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 labelText: "Username",
                 prefixIcon: Icon(
                   Icons.person,
-                  color: Colors.grey.withValues(alpha: 0.5),),
+                  color: Colors.grey.withValues(alpha: 0.5),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -93,7 +109,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 prefixIcon: Icon(
                   Icons.email,
                   color: Colors.grey.withValues(alpha: 0.5),
-                  ),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -108,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 prefixIcon: Icon(
                   Icons.lock,
                   color: Colors.grey.withValues(alpha: 0.5),
-                  ),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
