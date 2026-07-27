@@ -65,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Container(
                 width: double.infinity,
-                height: 240,
+                height: 241,
                 child: Image.asset('assets/images/logo.png', fit: BoxFit.contain, width: 90, height: 90,),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
