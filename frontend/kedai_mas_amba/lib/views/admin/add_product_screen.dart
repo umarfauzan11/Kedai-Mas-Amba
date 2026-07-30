@@ -8,6 +8,8 @@ import '../../models/category_model.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddProductScreen extends StatefulWidget {
+  const AddProductScreen({super.key});
+
   @override
   _AddProductScreenState createState() => _AddProductScreenState();
 }
@@ -171,7 +173,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
             SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: selectedCategoryId,
+              initialValue: selectedCategoryId,
               hint: Text("Pilih Kategori"),
               decoration: InputDecoration(
                 border: OutlineInputBorder(

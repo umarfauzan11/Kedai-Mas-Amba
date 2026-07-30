@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:kedai_mas_amba/helpers/page_transition.dart';
 // import 'package:fluttertoast/fluttertoast.dart';
 import 'package:kedai_mas_amba/views/user/checkout_screen.dart';
+import 'package:kedai_mas_amba/views/user/user_account.dart';
 import '../../services/product_service.dart';
 import '../../services/auth_services.dart';
 import '../../models/product_model.dart';
@@ -89,12 +90,15 @@ class _UserHomeState extends State<UserHome> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // title: Text(
-        //   "Kedai Mas Amba",
-        //   style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
-        // ),
+        automaticallyImplyLeading: false,
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: Icon(Icons.person),
+            onPressed: () {
+              Navigator.push(context, SlideRightRoute(page: UserAccount()));
+            },
+          ),
           IconButton(
             icon: Icon(Icons.receipt_long),
             onPressed: () {

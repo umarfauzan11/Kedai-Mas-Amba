@@ -9,6 +9,8 @@ import 'edit_category_screen.dart';
 import '/helpers/page_transition.dart';
 
 class AdminCategory extends StatefulWidget {
+  const AdminCategory({super.key});
+
   @override
   _AdminCategoryState createState() => _AdminCategoryState();
 }
@@ -150,12 +152,12 @@ class _AdminCategoryState extends State<AdminCategory> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: showAddDialog,
+        backgroundColor: Colors.black,
         child: Icon(
           Icons.add,
           color: Colors.white,
           fontWeight: FontWeight.w800,
         ),
-        backgroundColor: Colors.black,
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())
@@ -171,7 +173,7 @@ class _AdminCategoryState extends State<AdminCategory> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
-                    side: BorderSide(color: Colors.grey, width: 1),
+                    side: BorderSide(color: const Color.fromARGB(186, 158, 158, 158), width: 1),
                   ),
                   margin: EdgeInsets.only(bottom: 10),
                   child: ListTile(

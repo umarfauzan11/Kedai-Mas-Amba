@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kedai_mas_amba/helpers/page_transition.dart';
+import 'package:kedai_mas_amba/views/admin/admin_account.dart';
 // import 'package:fluttertoast/fluttertoast.dart';
 // import 'package:http/http.dart' as http;
 import '../../services/auth_services.dart';
@@ -11,6 +12,8 @@ import 'admin_product.dart';
 import 'admin_transaction.dart';
 
 class AdminDashboard extends StatefulWidget {
+  const AdminDashboard({super.key});
+
   @override
   _AdminDashboardState createState() => _AdminDashboardState();
 }
@@ -45,15 +48,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          "Dashboard",
-          style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
-        ),
+        // biar teks benar-benar di tengah (bukan ikut logika default Android)
         centerTitle: true,
+        leading: IconButton(
+          onPressed: () {
+            Navigator.push(context, SlideRightRoute(page: AdminAccount()));
+          },
+          icon: const Icon(Icons.person),
+        ),
         actions: [
-          IconButton(onPressed: showLogoutDialog, icon: Icon(Icons.logout)),
-          SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: showLogoutDialog,
+          ),
         ],
+        // title boleh kosong, fokus di flexibleSpace
+        title: const SizedBox.shrink(),
+        flexibleSpace: Center(
+          child: Text(
+            "Dashboard",
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 18),
+          ),
+        ),
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
@@ -68,7 +84,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
               ),
             ),
             Text(
-              "$username",
+              username,
               style: GoogleFonts.inter(
                 fontSize: 28,
                 color: Colors.grey.shade800,
